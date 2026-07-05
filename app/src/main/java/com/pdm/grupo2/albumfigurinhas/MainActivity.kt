@@ -14,8 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.pdm.grupo2.albumfigurinhas.data.models.Player
 import com.pdm.grupo2.albumfigurinhas.ui.screens.CompetitionScreen
-import com.pdm.grupo2.albumfigurinhas.ui.screens.TeamScreen
+import com.pdm.grupo2.albumfigurinhas.ui.screens.StickerDetailScreen
 import com.pdm.grupo2.albumfigurinhas.ui.theme.MyApplicationTheme
 
 class MainActivity : ComponentActivity() {
@@ -62,10 +63,21 @@ fun MainActivityPreview() {
             contentAlignment = Alignment.Center
         ) {
 
-            TeamScreen(
-                onStickerSelect = { sticker ->
-                    println("Clicou na figurinha: ${sticker.id}")
-                }
+            val mockJogador = Player(
+                id = "b7",
+                name = "Vini Jr",
+                positionTag = "PE",
+                imageRes = R.drawable.st_bra_jr_vini_jr,
+                isStarPlayer = true,
+                badgeRes = R.drawable.ic_badge_jogador,
+                age = 25,
+                goals = 15,
+                assists = 20,
+                currentClub = "Real Madrid"
+            )
+
+            StickerDetailScreen(
+                sticker = mockJogador
             )
         }
     }
