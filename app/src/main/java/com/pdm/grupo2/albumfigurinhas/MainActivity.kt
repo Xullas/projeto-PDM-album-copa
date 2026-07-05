@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pdm.grupo2.albumfigurinhas.ui.screens.CompetitionScreen
+import com.pdm.grupo2.albumfigurinhas.ui.screens.TeamScreen
 import com.pdm.grupo2.albumfigurinhas.ui.theme.MyApplicationTheme
 
 class MainActivity : ComponentActivity() {
@@ -50,7 +51,7 @@ fun AppMainContent() {
     })
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 412, heightDp = 917)
 @Composable
 fun MainActivityPreview() {
     MyApplicationTheme {
@@ -60,7 +61,12 @@ fun MainActivityPreview() {
                 .background(Color.White),
             contentAlignment = Alignment.Center
         ) {
-            AppMainContent()
+
+            TeamScreen(
+                onStickerSelect = { sticker ->
+                    println("Clicou na figurinha: ${sticker.id}")
+                }
+            )
         }
     }
 }

@@ -53,7 +53,6 @@ fun CompetitionScreen(
 
     val scrollState = rememberScrollState()
 
-    // O Scroll agora engloba este Box principal
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -67,9 +66,6 @@ fun CompetitionScreen(
             contentScale = ContentScale.Crop
         )
 
-        // 1ª Camada interna: A Imagem de Fundo acompanha o tamanho total do Scroll.
-        // Usamos ContentScale.FillBounds para que ela estique até o final da lista de bandeiras,
-        // eliminando completamente o fundo vinho backup.
         Image(
             painter = painterResource(id = R.drawable.bkg_inicial),
             contentDescription = "Fundo Abstrato Copa 2026",
@@ -81,13 +77,11 @@ fun CompetitionScreen(
             contentScale = ContentScale.Crop
         )
 
-        // 2ª Camada interna: O Conteúdo estruturado
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            // Cabeçalho Superior (Fundo Preto)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -130,7 +124,6 @@ fun CompetitionScreen(
 
             Spacer(modifier = Modifier.height(120.dp))
 
-            // Contêiner Inferior de SELEÇÕES (Fundo Preto)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
