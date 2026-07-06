@@ -14,9 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.pdm.grupo2.albumfigurinhas.data.models.Player
+import com.pdm.grupo2.albumfigurinhas.data.models.TeamHistory
 import com.pdm.grupo2.albumfigurinhas.ui.screens.CompetitionScreen
-import com.pdm.grupo2.albumfigurinhas.ui.screens.StickerDetailScreen
+import com.pdm.grupo2.albumfigurinhas.ui.screens.TeamHistoryScreen
 import com.pdm.grupo2.albumfigurinhas.ui.theme.MyApplicationTheme
 
 class MainActivity : ComponentActivity() {
@@ -63,22 +63,22 @@ fun MainActivityPreview() {
             contentAlignment = Alignment.Center
         ) {
 
-            val mockJogador = Player(
-                id = "b7",
-                name = "Vini Jr",
-                positionTag = "PE",
-                imageRes = R.drawable.st_bra_jr_vini_jr,
-                isStarPlayer = true,
-                badgeRes = R.drawable.ic_badge_jogador,
-                age = 25,
-                goals = 15,
-                assists = 20,
-                currentClub = "Real Madrid"
+            val mockBrasilHistory = TeamHistory(
+                acronym = "BRA",
+                countryName = "Brasil",
+                continent = "América do Sul",
+                flagRes = R.drawable.flag_brasil,
+                historyText = "O futebol chegou ao Brasil no final do século XIX, trazido por Charles Miller em 1894, que retornou da Inglaterra com bolas e um livro de regras debaixo do braço...",
+                population = "215,3 milhões",
+                area = "8.515.767 km²",
+                capital = "Brasília",
+                officialLanguage = "Português",
+                currency = "Real",
+                gdp = "2,08 bilhões",
+                curiosity = "O Brasil é o maior país da América do Sul e o quinto maior do mundo, abrigando cerca de 60% da Floresta Amazônica."
             )
 
-            StickerDetailScreen(
-                sticker = mockJogador
-            )
+            TeamHistoryScreen(history = mockBrasilHistory)
         }
     }
 }
