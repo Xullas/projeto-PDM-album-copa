@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "463200077797",
+    "project_id": "album-figurinhas-pdm",
+    "storage_bucket": "album-figurinhas-pdm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:463200077797:android:13a0611e9dbaaf21fd510c",
+        "android_client_info": {
+          "package_name": "com.pdm.grupo2.albumfigurinhas"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAnTh7wybVzSgxBk5E6v3Qshe4RlC3CcUo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
