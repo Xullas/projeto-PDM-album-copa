@@ -32,7 +32,7 @@ fun WaitScreen(
     modifier: Modifier = Modifier
 ) {
     LaunchedEffect(Unit) {
-        delay(1000.milliseconds)
+        delay(1500.milliseconds)
         onLoadingComplete()
     }
 

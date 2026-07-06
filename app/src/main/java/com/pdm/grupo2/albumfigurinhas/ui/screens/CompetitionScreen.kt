@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -38,7 +39,7 @@ fun CompetitionScreen(
     modifier: Modifier = Modifier
 ) {
     val countries = listOf(
-        CountryItem("brazil", "Brasil", R.drawable.flag_brasil),
+        CountryItem("bra", "Brasil", R.drawable.flag_brasil),
         CountryItem("argentina", "Argentina", R.drawable.flag_argentina),
         CountryItem("france", "França", R.drawable.flag_franca),
         CountryItem("spain", "Espanha", R.drawable.flag_espanha),
@@ -84,7 +85,8 @@ fun CompetitionScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color.Black.copy(alpha = 0.8f))
-                    .padding(top = 56.dp, bottom = 32.dp),
+                    .padding(top = 56.dp, bottom = 32.dp)
+                    .widthIn(max = 600.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
@@ -126,7 +128,8 @@ fun CompetitionScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color.Black.copy(alpha = 0.8f))
-                    .padding(top = 16.dp, bottom = 40.dp),
+                    .padding(top = 16.dp, bottom = 40.dp)
+                    .widthIn(max = 600.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
@@ -167,7 +170,7 @@ fun CompetitionScreen(
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .clip(RoundedCornerShape(8.dp)),
-                                        contentScale = ContentScale.Crop
+                                        contentScale = ContentScale.Fit
                                     )
                                 }
                             }

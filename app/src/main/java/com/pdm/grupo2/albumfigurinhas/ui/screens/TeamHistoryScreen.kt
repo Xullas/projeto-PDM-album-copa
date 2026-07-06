@@ -27,7 +27,8 @@ import com.pdm.grupo2.albumfigurinhas.data.models.TeamHistory
 @Composable
 fun TeamHistoryScreen(
     history: TeamHistory,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBackClick: () -> Unit
 ) {
     val scrollState = rememberScrollState()
 
