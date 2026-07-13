@@ -4,7 +4,10 @@ sealed interface Sticker {
     val id: String
     val name: String
     val positionTag: String
-    val imageRes: Int
-    val isOwned: Boolean
-    val isGlitter: Boolean
+    val imageUrl: String
+    val isStarPlayer: Boolean
+    val badgeRes: Int?
+    val camisa: String
+    val funcao: String
+    val destaqueText: String?
 }
