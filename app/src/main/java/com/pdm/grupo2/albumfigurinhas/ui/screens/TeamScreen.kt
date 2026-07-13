@@ -3,7 +3,20 @@ package com.pdm.grupo2.albumfigurinhas.ui.screens
 import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -17,22 +30,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.pdm.grupo2.albumfigurinhas.R
 import com.pdm.grupo2.albumfigurinhas.data.models.Coach
+import com.pdm.grupo2.albumfigurinhas.data.models.CountryData
 import com.pdm.grupo2.albumfigurinhas.data.models.Player
 import com.pdm.grupo2.albumfigurinhas.data.models.Sticker
 import com.pdm.grupo2.albumfigurinhas.data.models.TeamInfo
-import com.pdm.grupo2.albumfigurinhas.data.models.CountryData
 import com.pdm.grupo2.albumfigurinhas.data.repositories.StickerRepository
 import com.pdm.grupo2.albumfigurinhas.ui.components.StickerSlot
 
@@ -44,7 +59,7 @@ private data class ElencoFiltrado(
     val demaisJogadores: List<Player>
 )
 
-@SuppressLint("LocalContextResourcesRead", "DiscouragedApi")
+@SuppressLint("LocalContextResourcesRead", "DiscouragedApi", "ConfigurationScreenWidthHeight")
 @Composable
 fun TeamScreen(
     countryId: String,
@@ -54,6 +69,9 @@ fun TeamScreen(
     val context = LocalContext.current
     val repository = remember { StickerRepository(context) }
     val scrollState = rememberScrollState()
+
+    val configuration = LocalConfiguration.current
+    val isTablet = configuration.screenWidthDp >= 600
 
     val stickersState = produceState<List<Sticker>?>(initialValue = null, key1 = countryId) {
         value = repository.getTeamStickers(countryId)
@@ -66,10 +84,16 @@ fun TeamScreen(
     val stickers = stickersState.value
     val countryData = countryDataState.value
 
+
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (stickers == null || countryData == null) {
             CircularProgressIndicator(color = Color(0xFF1E7A3E))
         } else {
+            val backgroundColors = listOf(
+                countryData.primaryColor.toComposeColor(),
+                countryData.secondaryColor.toComposeColor()
+            )
+
             val elenco = remember(stickers) {
                 val escudo = stickers.firstOrNull { it.positionTag.uppercase() == "ESCUDO" }
                 val tecnico = stickers.firstOrNull { it.positionTag.uppercase() == "TÉCNICO" } as? Coach
@@ -87,14 +111,22 @@ fun TeamScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF111111))
             ) {
                 AsyncImage(
                     model = countryData.bkgImageStr,
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
-                    colorFilter = ColorFilter.tint(Color.Black.copy(alpha = 0.65f), BlendMode.Darken)
+                )
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                colors = backgroundColors.map { it.copy(alpha = 0.80f) }
+                            )
+                        )
                 )
             }
             Column(
@@ -110,7 +142,7 @@ fun TeamScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (elenco.escudo != null) {
-                        StickerSlot(sticker = elenco.escudo, onStickerClick = onStickerSelect, modifier = Modifier.weight(1f))
+                        StickerSlot(sticker = elenco.escudo, onStickerClick = onStickerSelect, badgeColor = backgroundColors.first(), modifier = Modifier.weight(1f))
                     } else {
                         Spacer(modifier = Modifier.weight(1f))
                     }
@@ -123,16 +155,22 @@ fun TeamScreen(
                             .padding(vertical = 22.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = countryData.countryName.uppercase(), fontSize = 36.sp, fontWeight = FontWeight.Black, color = Color.White)
+                        Text(text = countryData.countryName.uppercase(), fontSize = if (isTablet) 56.sp else 36.sp, fontWeight = FontWeight.Black, color = Color.White)
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             val quantTacas = remember(countryData.titlesCount) { countryData.titlesCount }
-                            repeat(quantTacas) {
+                            repeat(quantTacas) { index ->
+                                val tacaRes = if (countryData.countryName.uppercase() == "BRASIL" && index < 3) {
+                                    R.drawable.ic_taca_copa_antiga
+                                } else {
+                                    R.drawable.ic_taca_copa
+                                }
+
                                 Image(
-                                    painter = painterResource(R.drawable.ic_taca_copa),
-                                    contentDescription = "Taça",
-                                    modifier = Modifier.size(44.dp)
+                                    painter = painterResource(id = tacaRes),
+                                    contentDescription = "Taça Copa do Mundo",
+                                    modifier = Modifier.size(if (isTablet) 100.dp else 44.dp)
                                 )
                             }
                         }
@@ -145,15 +183,24 @@ fun TeamScreen(
                     verticalAlignment = Alignment.Bottom
                 ) {
                     if (elenco.tecnico != null) {
-                        StickerSlot(sticker = elenco.tecnico, onStickerClick = onStickerSelect, modifier = Modifier.weight(1f))
+                        StickerSlot(sticker = elenco.tecnico, onStickerClick = onStickerSelect, badgeColor = backgroundColors.first(), modifier = Modifier.weight(1f))
                     }
 
-                    Column(modifier = Modifier.weight(2f).fillMaxHeight()) {
+                    Column(modifier = Modifier.weight(2f).fillMaxHeight().offset(y = if (isTablet) (-8).dp else 0.dp)) {
                         Box(
-                            modifier = Modifier.fillMaxWidth().background(Color(0xFF1E7A3E), RoundedCornerShape(4.dp)).padding(vertical = 4.dp),
+                            modifier = Modifier.fillMaxWidth()
+                                .background(backgroundColors.first(), RoundedCornerShape(4.dp))
+                                .padding(vertical = 4.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(text = "BANDEIRA", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(text = "BANDEIRA", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                style = TextStyle(
+                                    shadow = Shadow(
+                                        color = Color.Black.copy(alpha = 0.8f),
+                                        offset = Offset(2f, 2f),
+                                        blurRadius = 4f
+                                    )
+                                ))
                         }
                         Spacer(modifier = Modifier.height(6.dp))
 
@@ -162,7 +209,10 @@ fun TeamScreen(
                             Image(
                                 painter = painterResource(id = flagId),
                                 contentDescription = "Bandeira Seleção",
-                                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(8.dp)).scale(0.95f),
+                                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(8.dp)).scale(0.95f)
+                                    .clickable(enabled = elenco.escudo != null) {
+                                        elenco.escudo?.let { onStickerSelect(it) }
+                                    },
                                 contentScale = ContentScale.Fit
                             )
                         } else {
@@ -185,21 +235,29 @@ fun TeamScreen(
                     verticalAlignment = Alignment.Bottom
                 ) {
                     if (elenco.goleiro != null) {
-                        StickerSlot(sticker = elenco.goleiro, onStickerClick = onStickerSelect, modifier = Modifier.weight(1f))
+                        StickerSlot(sticker = elenco.goleiro, onStickerClick = onStickerSelect, badgeColor = backgroundColors.first(), modifier = Modifier.weight(1f))
                     }
 
-                    Column(modifier = Modifier.weight(2f)) {
+                    Column(modifier = Modifier.weight(2f).offset(y = if (isTablet) (-8).dp else 0.dp)) {
                         Box(
-                            modifier = Modifier.fillMaxWidth().background(Color(0xFF1E7A3E), RoundedCornerShape(4.dp)).padding(vertical = 4.dp),
+                            modifier = Modifier.fillMaxWidth().background(backgroundColors.first(), RoundedCornerShape(4.dp)).padding(vertical = 4.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(text = "TIME", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(text = "TIME", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                style = TextStyle(
+                                    shadow = Shadow(
+                                        color = Color.Black.copy(alpha = 0.8f),
+                                        offset = Offset(2f, 2f),
+                                        blurRadius = 4f
+                                    )
+                                ))
                         }
                         Spacer(modifier = Modifier.height(6.dp))
 
                         if (elenco.timeCompleto != null) {
                             Box(
-                                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(8.dp)),
+                                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(8.dp))
+                                    .clickable { onStickerSelect(elenco.timeCompleto) },
                                 contentAlignment = Alignment.Center
                             ) {
                                 AsyncImage(
@@ -220,7 +278,7 @@ fun TeamScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         rowPlayers.forEach { player ->
-                            StickerSlot(sticker = player, onStickerClick = onStickerSelect, modifier = Modifier.weight(1f))
+                            StickerSlot(sticker = player, onStickerClick = onStickerSelect, badgeColor = backgroundColors.first(), modifier = Modifier.weight(1f))
                         }
                         if (rowPlayers.size < 3) {
                             repeat(3 - rowPlayers.size) { Spacer(modifier = Modifier.weight(1f)) }

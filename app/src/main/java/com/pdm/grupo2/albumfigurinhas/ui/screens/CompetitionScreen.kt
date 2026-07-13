@@ -1,5 +1,6 @@
 package com.pdm.grupo2.albumfigurinhas.ui.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,8 +12,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.pdm.grupo2.albumfigurinhas.R
 import com.pdm.grupo2.albumfigurinhas.data.models.CountryItem
 
+@SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 fun CompetitionScreen(
     onTeamSelect: (String) -> Unit,
@@ -52,12 +55,22 @@ fun CompetitionScreen(
 
     val scrollState = rememberScrollState()
 
+    val configuration = LocalConfiguration.current
+    val isTablet = configuration.screenWidthDp >= 600
+
+    val titleFontSize = (if (isTablet) 54.sp else 40.sp)
+    val subtitleFontSize = (if (isTablet) 46.sp else 34.sp)
+
+    val tacaHeight = if (isTablet) 500.dp else 350.dp
+    val cardHeight = if (isTablet) 170.dp else 80.dp
+
+    val verticalBackgroundGap = if (isTablet) 280.dp else 120.dp
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
     ) {
-
         Image(
             painter = painterResource(id = R.drawable.bkg_inicial),
             contentDescription = null,
@@ -71,7 +84,7 @@ fun CompetitionScreen(
             modifier = Modifier
                 .matchParentSize()
                 .graphicsLayer(
-                    translationY = -with(LocalDensity.current) { 120.dp.toPx() }
+                    translationY = -with(LocalDensity.current) { verticalBackgroundGap.toPx() }
                 ),
             contentScale = ContentScale.Crop
         )
@@ -85,14 +98,16 @@ fun CompetitionScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color.Black.copy(alpha = 0.8f))
-                    .padding(top = 56.dp, bottom = 32.dp)
-                    .widthIn(max = 600.dp),
+                    .padding(
+                        top = if (isTablet) 80.dp else 56.dp,
+                        bottom = if (isTablet) 48.dp else 32.dp
+                    ),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     text = "COPA DO MUNDO",
                     color = Color.White,
-                    fontSize = 40.sp,
+                    fontSize = titleFontSize,
                     fontWeight = FontWeight.Black,
                     textAlign = TextAlign.Center
                 )
@@ -100,13 +115,14 @@ fun CompetitionScreen(
                 Text(
                     text = "FIFA 2026",
                     color = Color.White,
-                    fontSize = 34.sp,
+                    fontSize = subtitleFontSize,
                     fontWeight = FontWeight.Black,
                     textAlign = TextAlign.Center
                 )
             }
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(60.dp))
+
 
             Box(
                 modifier = Modifier.fillMaxWidth(),
@@ -116,28 +132,31 @@ fun CompetitionScreen(
                     painter = painterResource(id = R.drawable.ic_taca_copa),
                     contentDescription = "Taça da FIFA",
                     modifier = Modifier
-                        .fillMaxWidth(0.65f)
-                        .height(350.dp),
+                        .fillMaxWidth(if (isTablet) 0.75f else 0.65f)
+                        .height(tacaHeight)
+                        .offset(y = if (isTablet) 0.dp else 16.dp),
                     contentScale = ContentScale.Fit
                 )
             }
 
-            Spacer(modifier = Modifier.height(120.dp))
+            Spacer(modifier = Modifier.height(160.dp))
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color.Black.copy(alpha = 0.8f))
-                    .padding(top = 16.dp, bottom = 40.dp)
-                    .widthIn(max = 600.dp),
+                    .padding(
+                        top = if (isTablet) 40.dp else 16.dp,
+                        bottom = if (isTablet) 80.dp else 40.dp
+                    ),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     text = "SELEÇÕES",
                     color = Color.White,
-                    fontSize = 22.sp,
+                    fontSize = if (isTablet) 36.sp else 22.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 12.dp)
+                    modifier = Modifier.padding(bottom = if (isTablet) 24.dp else 12.dp)
                 )
 
                 val chunks = countries.chunked(3)
@@ -145,23 +164,23 @@ fun CompetitionScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .padding(horizontal = if (isTablet) 40.dp else 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (isTablet) 28.dp else 16.dp)
                 ) {
                     chunks.forEach { rowCountries ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            horizontalArrangement = Arrangement.spacedBy(if (isTablet) 24.dp else 16.dp)
                         ) {
                             rowCountries.forEach { country ->
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(80.dp)
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .height(cardHeight)
+                                        .clip(RoundedCornerShape(if (isTablet) 18.dp else 12.dp))
                                         .background(Color.White.copy(alpha = 0.15f))
                                         .clickable { onTeamSelect(country.id) }
-                                        .padding(6.dp),
+                                        .padding(if (isTablet) 12.dp else 6.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Image(
@@ -172,6 +191,12 @@ fun CompetitionScreen(
                                             .clip(RoundedCornerShape(8.dp)),
                                         contentScale = ContentScale.Fit
                                     )
+                                }
+                            }
+
+                            if (rowCountries.size < 3) {
+                                repeat(3 - rowCountries.size) {
+                                    Spacer(modifier = Modifier.weight(1f))
                                 }
                             }
                         }
