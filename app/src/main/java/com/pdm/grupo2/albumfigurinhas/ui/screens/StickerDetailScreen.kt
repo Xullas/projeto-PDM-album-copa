@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.pdm.grupo2.albumfigurinhas.R
 import com.pdm.grupo2.albumfigurinhas.data.models.Coach
 import com.pdm.grupo2.albumfigurinhas.data.models.CountryData
 import com.pdm.grupo2.albumfigurinhas.data.models.Player
@@ -62,6 +63,24 @@ fun StickerDetailScreen(
 
     val sticker = stickerState.value
     val countryData = countryDataState.value
+
+    val isStarPlayer = when (sticker) {
+        is Player -> sticker.isStarPlayer
+        is Coach -> sticker.isStarPlayer
+        else -> false
+    }
+
+    val destaqueText = when (sticker) {
+        is Player -> sticker.destaqueText
+        is Coach -> sticker.destaqueText
+        else -> null
+    }
+
+    val badgeRes = when (sticker) {
+        is Player -> if (sticker.badgeRes != null && sticker.badgeRes!! > 0) sticker.badgeRes else R.drawable.ic_badge_jogador
+        is Coach -> if (sticker.badgeRes != null && sticker.badgeRes!! > 0) sticker.badgeRes else R.drawable.ic_badge_tecnico
+        else -> null
+    }
 
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (sticker == null || countryData == null) {
@@ -142,7 +161,7 @@ fun StickerDetailScreen(
                     }
                 }
 
-                if (sticker.isStarPlayer && sticker.destaqueText != null && sticker.badgeRes != null && sticker.badgeRes!! > 0) {
+                if (isStarPlayer && destaqueText != null && badgeRes != null && badgeRes > 0) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -153,14 +172,14 @@ fun StickerDetailScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Image(
-                            painter = painterResource(id = sticker.badgeRes!!),
+                            painter = painterResource(id = badgeRes),
                             contentDescription = "Badge Destaque",
                             modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
                             contentScale = ContentScale.Fit
                         )
 
                         Text(
-                            text = sticker.destaqueText!!,
+                            text = destaqueText,
                             color = Color.White,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,

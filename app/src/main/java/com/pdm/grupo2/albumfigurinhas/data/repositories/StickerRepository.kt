@@ -4,8 +4,13 @@ import android.content.Context
 import android.util.Log
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Source
 import com.pdm.grupo2.albumfigurinhas.R
-import com.pdm.grupo2.albumfigurinhas.data.models.*
+import com.pdm.grupo2.albumfigurinhas.data.models.Coach
+import com.pdm.grupo2.albumfigurinhas.data.models.CountryData
+import com.pdm.grupo2.albumfigurinhas.data.models.Player
+import com.pdm.grupo2.albumfigurinhas.data.models.Sticker
+import com.pdm.grupo2.albumfigurinhas.data.models.TeamInfo
 import com.pdm.grupo2.albumfigurinhas.utils.getDrawableId
 import kotlinx.coroutines.tasks.await
 
@@ -88,13 +93,24 @@ class StickerRepository(private val context: Context) {
                 .document(countryId.lowercase())
                 .collection("stickers")
                 .document(stickerId)
-                .get()
+                .get(Source.CACHE)
                 .await()
 
             mapDocumentToSticker(document)
         } catch (e: Exception) {
-            Log.e("REPOSITORIO", "Erro ao buscar figurinha individual", e)
-            null
+            try {
+                val document = firestore.collection("countries")
+                    .document(countryId.lowercase())
+                    .collection("stickers")
+                    .document(stickerId)
+                    .get(Source.SERVER)
+                    .await()
+
+                mapDocumentToSticker(document)
+            } catch (serverException: Exception) {
+                Log.e("REPOSITORIO", "Erro ao buscar do servidor", serverException)
+                null
+            }
         }
     }
 
@@ -103,20 +119,23 @@ class StickerRepository(private val context: Context) {
             val querySnapshot = firestore.collection("countries")
                 .document(countryId.lowercase())
                 .collection("stickers")
-                .get()
+                .get(Source.CACHE)
                 .await()
 
-            val stickersList = mutableListOf<Sticker>()
-            for (document in querySnapshot.documents) {
-                val sticker = mapDocumentToSticker(document)
-                if (sticker != null) {
-                    stickersList.add(sticker)
-                }
-            }
-            return stickersList.sortedBy { it.id }.toList()
+            parseAndSortStickers(querySnapshot.documents)
         } catch (e: Exception) {
-            Log.e("REPOSITORIO", "Erro ao carregar o elenco completo", e)
-            emptyList()
+            try {
+                val querySnapshot = firestore.collection("countries")
+                    .document(countryId.lowercase())
+                    .collection("stickers")
+                    .get(Source.SERVER)
+                    .await()
+
+                parseAndSortStickers(querySnapshot.documents)
+            } catch (serverException: Exception) {
+                Log.e("REPOSITORIO", "Erro ao carregar do servidor", serverException)
+                emptyList()
+            }
         }
     }
 
@@ -124,33 +143,56 @@ class StickerRepository(private val context: Context) {
         return try {
             val document = firestore.collection("countries")
                 .document(countryId.lowercase())
-                .get()
+                .get(Source.CACHE)
                 .await()
 
-            if (!document.exists()) return null
-
-            CountryData(
-                id = document.getString("id") ?: countryId,
-                countryName = document.getString("countryName") ?: "",
-                acronym = document.getString("acronym") ?: "",
-                titlesCount = document.getLong("titlesCount")?.toInt() ?: 0,
-                bkgImageStr = document.getString("bkgImageStr") ?: "",
-                primaryColor = document.getString("primaryColor") ?: "#111111",
-                secondaryColor = document.getString("secondaryColor") ?: "#222222",
-                area = document.getString("area") ?: "",
-                capital = document.getString("capital") ?: "",
-                continent = document.getString("continent") ?: "",
-                curiosity = document.getString("curiosity") ?: "",
-                currency = document.getString("currency") ?: "",
-                flagStr = document.getString("flagStr") ?: "",
-                gdp = document.getString("gdp") ?: "",
-                officialLanguage = document.getString("officialLanguage") ?: "",
-                population = document.getString("population") ?: "",
-                historyText = document.getString("historyText") ?: ""
-            )
+            parseCountryData(document, countryId)
         } catch (e: Exception) {
-            Log.e("REPOSITORIO", "Erro ao buscar metadados do país", e)
-            null
+            try {
+                val document = firestore.collection("countries")
+                    .document(countryId.lowercase())
+                    .get(Source.SERVER)
+                    .await()
+
+                parseCountryData(document, countryId)
+            } catch (serverException: Exception) {
+                Log.e("REPOSITORIO", "Erro ao carregar metadados do servidor", serverException)
+                null
+            }
         }
+    }
+
+    private fun parseAndSortStickers(documents: List<DocumentSnapshot>): List<Sticker> {
+        val stickersList = mutableListOf<Sticker>()
+        for (document in documents) {
+            val sticker = mapDocumentToSticker(document)
+            if (sticker != null) {
+                stickersList.add(sticker)
+            }
+        }
+        return stickersList.sortedBy { it.id }.toList()
+    }
+
+    private fun parseCountryData(document: DocumentSnapshot, countryId: String): CountryData? {
+        if (!document.exists()) return null
+        return CountryData(
+            id = document.getString("id") ?: countryId,
+            countryName = document.getString("countryName") ?: "",
+            acronym = document.getString("acronym") ?: "",
+            titlesCount = document.getLong("titlesCount")?.toInt() ?: 0,
+            bkgImageStr = document.getString("bkgImageStr") ?: "",
+            primaryColor = document.getString("primaryColor") ?: "#111111",
+            secondaryColor = document.getString("secondaryColor") ?: "#222222",
+            area = document.getString("area") ?: "",
+            capital = document.getString("capital") ?: "",
+            continent = document.getString("continent") ?: "",
+            curiosity = document.getString("curiosity") ?: "",
+            currency = document.getString("currency") ?: "",
+            flagStr = document.getString("flagStr") ?: "",
+            gdp = document.getString("gdp") ?: "",
+            officialLanguage = document.getString("officialLanguage") ?: "",
+            population = document.getString("population") ?: "",
+            historyText = document.getString("historyText") ?: ""
+        )
     }
 }
