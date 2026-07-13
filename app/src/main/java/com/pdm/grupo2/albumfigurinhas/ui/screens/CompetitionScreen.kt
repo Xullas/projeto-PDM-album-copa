@@ -39,15 +39,15 @@ fun CompetitionScreen(
     modifier: Modifier = Modifier
 ) {
     val countries = listOf(
-        CountryItem("bra", "Brasil", R.drawable.flag_brasil),
+        CountryItem("brasil", "Brasil", R.drawable.flag_brasil),
         CountryItem("argentina", "Argentina", R.drawable.flag_argentina),
-        CountryItem("france", "França", R.drawable.flag_franca),
-        CountryItem("spain", "Espanha", R.drawable.flag_espanha),
+        CountryItem("franca", "França", R.drawable.flag_franca),
+        CountryItem("espanha", "Espanha", R.drawable.flag_espanha),
         CountryItem("portugal", "Portugal", R.drawable.flag_portugal),
-        CountryItem("netherlands", "Holanda", R.drawable.flag_holanda),
+        CountryItem("holanda", "Holanda", R.drawable.flag_holanda),
         CountryItem("mexico", "México", R.drawable.flag_mexico),
         CountryItem("colombia", "Colômbia", R.drawable.flag_colombia),
-        CountryItem("ecuador", "Equador", R.drawable.flag_equador)
+        CountryItem("equador", "Equador", R.drawable.flag_equador)
     )
 
     val scrollState = rememberScrollState()

@@ -3,22 +3,14 @@ package com.pdm.grupo2.albumfigurinhas
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.pdm.grupo2.albumfigurinhas.data.models.TeamHistory
-import com.pdm.grupo2.albumfigurinhas.data.repositories.StickerRepository
 import com.pdm.grupo2.albumfigurinhas.ui.navigation.CompetitionRoute
-import com.pdm.grupo2.albumfigurinhas.ui.navigation.StickerDetailRoute
 import com.pdm.grupo2.albumfigurinhas.ui.navigation.TeamHistoryRoute
 import com.pdm.grupo2.albumfigurinhas.ui.navigation.TeamRoute
 import com.pdm.grupo2.albumfigurinhas.ui.navigation.WaitRoute
@@ -28,6 +20,11 @@ import com.pdm.grupo2.albumfigurinhas.ui.screens.TeamHistoryScreen
 import com.pdm.grupo2.albumfigurinhas.ui.screens.TeamScreen
 import com.pdm.grupo2.albumfigurinhas.ui.screens.WaitScreen
 import com.pdm.grupo2.albumfigurinhas.ui.theme.MyApplicationTheme
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class StickerDetailRoute(val countryId: String, val stickerId: String)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,17 +58,22 @@ class MainActivity : ComponentActivity() {
 
                     composable<TeamRoute> { backStackEntry ->
                         val route = backStackEntry.toRoute<TeamRoute>()
+                        LaunchedEffect(route.countryId) {
+                        }
 
                         TeamScreen(
+                            countryId = route.countryId,
                             onStickerSelect = { sticker ->
                                 val isHistoryComponent = sticker::class.simpleName == "TeamInfo" ||
                                         sticker.positionTag.lowercase().contains("escudo") ||
                                         sticker.positionTag.lowercase().contains("time")
 
                                 if (isHistoryComponent) {
+                                    android.util.Log.d("ALBUM_NAVEGACAO", "👉 Navegando para História de: ${route.countryId}")
                                     navController.navigate(TeamHistoryRoute(route.countryId))
                                 } else {
-                                    navController.navigate(StickerDetailRoute(sticker.id))
+                                    android.util.Log.d("ALBUM_NAVEGACAO", "👉 Navegando para Detalhes do Sticker: ${sticker.id} (${sticker.name})")
+                                    navController.navigate(StickerDetailRoute(countryId = route.countryId, stickerId = sticker.id))
                                 }
                             },
                             modifier = Modifier.fillMaxSize()
@@ -80,54 +82,32 @@ class MainActivity : ComponentActivity() {
 
                     composable<TeamHistoryRoute> { backStackEntry ->
                         val route = backStackEntry.toRoute<TeamHistoryRoute>()
-                        val context = LocalContext.current
-                        val repository = remember { StickerRepository(context) }
 
-                        val historyState = produceState<TeamHistory?>(initialValue = null) {
-                            value = repository.getTeamHistory(route.countryId)
+                        LaunchedEffect(route.countryId) {
                         }
 
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val historyData = historyState.value
-                            if (historyData != null) {
-                                TeamHistoryScreen(
-                                    history = historyData,
-                                    onBackClick = { navController.popBackStack() },
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                CircularProgressIndicator()
-                            }
-                        }
+                        TeamHistoryScreen(
+                            countryId = route.countryId,
+                            onBackClick = {
+                                android.util.Log.d("ALBUM_NAVEGACAO", "👈 Voltando da História")
+                                navController.popBackStack()
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        )
                     }
 
                     composable<StickerDetailRoute> { backStackEntry ->
                         val route = backStackEntry.toRoute<StickerDetailRoute>()
-                        val context = LocalContext.current
 
-                        val repository = remember { StickerRepository(context) }
-
-                        val playerState = produceState<com.pdm.grupo2.albumfigurinhas.data.models.Player?>(initialValue = null) {
-                            value = repository.getPlayerSticker(route.stickerId)
+                        androidx.compose.runtime.LaunchedEffect(route.stickerId) {
+                            android.util.Log.d("ALBUM_NAVEGACAO", "🔍 Entrou na StickerDetailRoute | País: ${route.countryId} | Sticker: ${route.stickerId}")
                         }
 
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val playerData = playerState.value
-                            if (playerData != null) {
-                                StickerDetailScreen(
-                                    sticker = playerData,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                CircularProgressIndicator()
-                            }
-                        }
+                        StickerDetailScreen(
+                            countryId = route.countryId,
+                            stickerId = route.stickerId,
+                            modifier = Modifier.fillMaxSize()
+                        )
                     }
                 }
             }

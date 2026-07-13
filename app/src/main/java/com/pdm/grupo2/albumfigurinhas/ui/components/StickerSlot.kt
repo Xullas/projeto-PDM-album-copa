@@ -16,6 +16,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.pdm.grupo2.albumfigurinhas.R
 import com.pdm.grupo2.albumfigurinhas.data.models.Sticker
 import com.pdm.grupo2.albumfigurinhas.data.models.Player
@@ -30,20 +31,14 @@ fun StickerSlot(
 ) {
     val hasBadge = when (sticker) {
         is Player -> sticker.isStarPlayer
-        is Coach -> sticker.isLegendary
+        is Coach -> sticker.isStarPlayer
         else -> false
     }
 
-    val badgeRes = when (sticker) {
-        is Coach -> {
-            R.drawable.ic_badge_tecnico
-        }
-        is Player -> {
-            if (sticker.positionTag == "GOL") {
-                R.drawable.ic_badge_goleiro
-            } else {
-                R.drawable.ic_badge_jogador
-            }
+    val finalBadgeRes = when (sticker) {
+        is Coach -> if (sticker.badgeRes != null && sticker.badgeRes > 0) sticker.badgeRes else R.drawable.ic_badge_tecnico
+        is Player -> if (sticker.badgeRes != null && sticker.badgeRes > 0) sticker.badgeRes else {
+            if (sticker.positionTag == "GOL") R.drawable.ic_badge_goleiro else R.drawable.ic_badge_jogador
         }
         else -> null
     }
@@ -75,8 +70,9 @@ fun StickerSlot(
         Spacer(modifier = Modifier.height(6.dp))
 
         Box(contentAlignment = Alignment.TopEnd) {
-            Image(
-                painter = painterResource(id = sticker.imageRes),
+
+            AsyncImage(
+                model = sticker.imageUrl,
                 contentDescription = sticker.name,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -86,13 +82,13 @@ fun StickerSlot(
                 contentScale = ContentScale.Crop
             )
 
-            if (hasBadge && badgeRes != null) {
+            if (hasBadge && finalBadgeRes != null && finalBadgeRes > 0) {
                 Image(
-                    painter = painterResource(id = badgeRes),
+                    painter = painterResource(id = finalBadgeRes),
                     contentDescription = "Destaque",
                     modifier = Modifier
-                        .size(46.dp)
-                        .offset(x = 4.dp, y = (-4).dp)
+                        .size(66.dp)
+                        .offset(x = 6.dp, y = (-6).dp)
                 )
             }
         }
