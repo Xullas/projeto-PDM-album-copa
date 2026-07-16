@@ -10,6 +10,7 @@ import com.pdm.grupo2.albumfigurinhas.data.models.CountryData
 import com.pdm.grupo2.albumfigurinhas.data.models.Player
 import com.pdm.grupo2.albumfigurinhas.data.models.Sticker
 import com.pdm.grupo2.albumfigurinhas.data.models.TeamInfo
+import com.pdm.grupo2.albumfigurinhas.data.models.WorldCupCuriosity
 import com.pdm.grupo2.albumfigurinhas.utils.getDrawableId
 import kotlinx.coroutines.tasks.await
 
@@ -128,6 +129,21 @@ class StickerRepository(private val context: Context) {
         } catch (e: Exception) {
             Log.e("REPOSITORIO", "Erro ao buscar metadados do país: $countryId", e)
             null
+        }
+    }
+
+    suspend fun getAllCuriosities(): List<WorldCupCuriosity> {
+        return try {
+            val querySnapshot = firestore.collection("curiosities")
+                .get()
+                .await()
+
+            querySnapshot.documents.mapNotNull { doc ->
+                doc.toObject(WorldCupCuriosity::class.java)
+            }
+        } catch (e: Exception) {
+            Log.e("StickerRepository", "Erro ao carregar curiosidades", e)
+            emptyList()
         }
     }
 
