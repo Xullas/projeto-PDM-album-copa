@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush.Companion.verticalGradient
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
@@ -50,6 +51,7 @@ import com.pdm.grupo2.albumfigurinhas.data.models.Sticker
 import com.pdm.grupo2.albumfigurinhas.data.models.TeamInfo
 import com.pdm.grupo2.albumfigurinhas.data.repositories.StickerRepository
 import com.pdm.grupo2.albumfigurinhas.ui.components.StickerSlot
+import com.pdm.grupo2.albumfigurinhas.utils.toComposeColor
 
 private data class ElencoFiltrado(
     val escudo: Sticker?,
@@ -123,7 +125,7 @@ fun TeamScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(
-                            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            brush = verticalGradient(
                                 colors = backgroundColors.map { it.copy(alpha = 0.80f) }
                             )
                         )
@@ -256,14 +258,19 @@ fun TeamScreen(
 
                         if (elenco.timeCompleto != null) {
                             Box(
-                                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(8.dp))
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(1.5f)
+                                    .clip(RoundedCornerShape(8.dp))
                                     .clickable { onStickerSelect(elenco.timeCompleto) },
                                 contentAlignment = Alignment.Center
                             ) {
                                 AsyncImage(
                                     model = elenco.timeCompleto.imageUrl,
                                     contentDescription = "Time Completo",
-                                    modifier = Modifier.fillMaxSize().rotate(90f).scale(1.3f),
+                                    modifier = Modifier.fillMaxSize()
+                                        .scale(1.3f)
+                                        .rotate(90f),
                                     contentScale = ContentScale.Fit
                                 )
                             }
