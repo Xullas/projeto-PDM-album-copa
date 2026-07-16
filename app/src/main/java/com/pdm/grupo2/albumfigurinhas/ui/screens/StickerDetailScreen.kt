@@ -38,10 +38,7 @@ import com.pdm.grupo2.albumfigurinhas.data.models.CountryData
 import com.pdm.grupo2.albumfigurinhas.data.models.Player
 import com.pdm.grupo2.albumfigurinhas.data.models.Sticker
 import com.pdm.grupo2.albumfigurinhas.data.repositories.StickerRepository
-
-fun String.toComposeColor(): Color {
-    return try { Color(android.graphics.Color.parseColor(this)) } catch (e: Exception) { Color(0xFF111111) }
-}
+import com.pdm.grupo2.albumfigurinhas.utils.toComposeColor
 
 @Composable
 fun StickerDetailScreen(
@@ -77,7 +74,17 @@ fun StickerDetailScreen(
     }
 
     val badgeRes = when (sticker) {
-        is Player -> if (sticker.badgeRes != null && sticker.badgeRes!! > 0) sticker.badgeRes else R.drawable.ic_badge_jogador
+        is Player -> {
+            if (sticker.badgeRes != null && sticker.badgeRes!! > 0) {
+                sticker.badgeRes
+            } else {
+                if (sticker.positionTag.uppercase().contains("GOL")) {
+                    R.drawable.ic_badge_goleiro
+                } else {
+                    R.drawable.ic_badge_jogador
+                }
+            }
+        }
         is Coach -> if (sticker.badgeRes != null && sticker.badgeRes!! > 0) sticker.badgeRes else R.drawable.ic_badge_tecnico
         else -> null
     }
@@ -174,7 +181,7 @@ fun StickerDetailScreen(
                         Image(
                             painter = painterResource(id = badgeRes),
                             contentDescription = "Badge Destaque",
-                            modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
+                            modifier = Modifier.size(90.dp).clip(RoundedCornerShape(8.dp)),
                             contentScale = ContentScale.Fit
                         )
 

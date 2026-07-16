@@ -4,13 +4,13 @@ import android.content.Context
 import android.util.Log
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Source
 import com.pdm.grupo2.albumfigurinhas.R
 import com.pdm.grupo2.albumfigurinhas.data.models.Coach
 import com.pdm.grupo2.albumfigurinhas.data.models.CountryData
 import com.pdm.grupo2.albumfigurinhas.data.models.Player
 import com.pdm.grupo2.albumfigurinhas.data.models.Sticker
 import com.pdm.grupo2.albumfigurinhas.data.models.TeamInfo
+import com.pdm.grupo2.albumfigurinhas.data.models.WorldCupCuriosity
 import com.pdm.grupo2.albumfigurinhas.utils.getDrawableId
 import kotlinx.coroutines.tasks.await
 
@@ -93,24 +93,13 @@ class StickerRepository(private val context: Context) {
                 .document(countryId.lowercase())
                 .collection("stickers")
                 .document(stickerId)
-                .get(Source.CACHE)
+                .get()
                 .await()
 
             mapDocumentToSticker(document)
         } catch (e: Exception) {
-            try {
-                val document = firestore.collection("countries")
-                    .document(countryId.lowercase())
-                    .collection("stickers")
-                    .document(stickerId)
-                    .get(Source.SERVER)
-                    .await()
-
-                mapDocumentToSticker(document)
-            } catch (serverException: Exception) {
-                Log.e("REPOSITORIO", "Erro ao buscar do servidor", serverException)
-                null
-            }
+            Log.e("REPOSITORIO", "Erro ao buscar figurinha: $stickerId", e)
+            null
         }
     }
 
@@ -119,23 +108,13 @@ class StickerRepository(private val context: Context) {
             val querySnapshot = firestore.collection("countries")
                 .document(countryId.lowercase())
                 .collection("stickers")
-                .get(Source.CACHE)
+                .get()
                 .await()
 
             parseAndSortStickers(querySnapshot.documents)
         } catch (e: Exception) {
-            try {
-                val querySnapshot = firestore.collection("countries")
-                    .document(countryId.lowercase())
-                    .collection("stickers")
-                    .get(Source.SERVER)
-                    .await()
-
-                parseAndSortStickers(querySnapshot.documents)
-            } catch (serverException: Exception) {
-                Log.e("REPOSITORIO", "Erro ao carregar do servidor", serverException)
-                emptyList()
-            }
+            Log.e("REPOSITORIO", "Erro ao carregar o elenco", e)
+            emptyList()
         }
     }
 
@@ -143,22 +122,28 @@ class StickerRepository(private val context: Context) {
         return try {
             val document = firestore.collection("countries")
                 .document(countryId.lowercase())
-                .get(Source.CACHE)
+                .get()
                 .await()
 
             parseCountryData(document, countryId)
         } catch (e: Exception) {
-            try {
-                val document = firestore.collection("countries")
-                    .document(countryId.lowercase())
-                    .get(Source.SERVER)
-                    .await()
+            Log.e("REPOSITORIO", "Erro ao buscar metadados do país: $countryId", e)
+            null
+        }
+    }
 
-                parseCountryData(document, countryId)
-            } catch (serverException: Exception) {
-                Log.e("REPOSITORIO", "Erro ao carregar metadados do servidor", serverException)
-                null
+    suspend fun getAllCuriosities(): List<WorldCupCuriosity> {
+        return try {
+            val querySnapshot = firestore.collection("curiosities")
+                .get()
+                .await()
+
+            querySnapshot.documents.mapNotNull { doc ->
+                doc.toObject(WorldCupCuriosity::class.java)
             }
+        } catch (e: Exception) {
+            Log.e("StickerRepository", "Erro ao carregar curiosidades", e)
+            emptyList()
         }
     }
 

@@ -14,11 +14,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pdm.grupo2.albumfigurinhas.R
 import com.pdm.grupo2.albumfigurinhas.data.models.CountryItem
+import com.pdm.grupo2.albumfigurinhas.data.models.WorldCupCuriosity
+import com.pdm.grupo2.albumfigurinhas.data.repositories.StickerRepository
 
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
@@ -41,6 +53,18 @@ fun CompetitionScreen(
     onTeamSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    val context = LocalContext.current
+    val repository = remember { StickerRepository(context) }
+
+    val curiositiesState = produceState(initialValue = emptyList()) {
+        value = repository.getAllCuriosities()
+    }
+    val curiosities = curiositiesState.value
+
+    var showCuriosityDialog by remember { mutableStateOf(false) }
+    var currentCuriosity by remember { mutableStateOf<WorldCupCuriosity?>(null) }
+
     val countries = listOf(
         CountryItem("brasil", "Brasil", R.drawable.flag_brasil),
         CountryItem("argentina", "Argentina", R.drawable.flag_argentina),
@@ -121,7 +145,34 @@ fun CompetitionScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(60.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        top = if (isTablet) 24.dp else 16.dp,
+                        end = if (isTablet) 40.dp else 24.dp
+                    ),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(if (isTablet) 80.dp else 56.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.Black.copy(alpha = 0.8f))
+                        .clickable(enabled = curiosities.isNotEmpty()) {
+                            currentCuriosity = curiosities.random()
+                            showCuriosityDialog = true
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_lampada),
+                        contentDescription = "Curiosidades da Copa",
+                        tint = if (curiosities.isNotEmpty()) Color(0xFFFFFFFF) else Color.Gray,
+                        modifier = Modifier.size(if (isTablet) 40.dp else 26.dp)
+                    )
+                }
+            }
 
 
             Box(
@@ -134,7 +185,7 @@ fun CompetitionScreen(
                     modifier = Modifier
                         .fillMaxWidth(if (isTablet) 0.75f else 0.65f)
                         .height(tacaHeight)
-                        .offset(y = if (isTablet) 0.dp else 16.dp),
+                        .offset(y = if (isTablet) (-15).dp else 8.dp),
                     contentScale = ContentScale.Fit
                 )
             }
@@ -204,5 +255,43 @@ fun CompetitionScreen(
                 }
             }
         }
+    }
+
+    if (showCuriosityDialog && currentCuriosity != null) {
+        AlertDialog(
+            onDismissRequest = { showCuriosityDialog = false },
+            confirmButton = {
+                TextButton(
+                    onClick = { showCuriosityDialog = false },
+                    modifier = Modifier.padding(bottom = 4.dp, end = 8.dp)
+                ) {
+                    Text(
+                        text = "Entendi",
+                        color = Color(0xFF1E7A3E),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
+                }
+            },
+            title = {
+                Text(
+                    text = currentCuriosity!!.title,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 22.sp,
+                    color = Color.White
+                )
+            },
+            text = {
+                Text(
+                    text = currentCuriosity!!.description,
+                    fontSize = 15.sp,
+                    color = Color.White.copy(alpha = 0.9f),
+                    lineHeight = 22.sp
+                )
+            },
+            containerColor = Color.Black.copy(alpha = 0.8f),
+            tonalElevation = 0.dp,
+            shape = RoundedCornerShape(24.dp)
+        )
     }
 }
