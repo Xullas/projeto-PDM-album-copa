@@ -118,6 +118,28 @@ class StickerRepository(private val context: Context) {
         }
     }
 
+    suspend fun getMultipleTeamsStickers(countryIds: List<String>): List<Pair<String, List<Sticker>>> {
+        val results = mutableListOf<Pair<String, List<Sticker>>>()
+        for (countryId in countryIds) {
+            try {
+                val querySnapshot = firestore.collection("countries")
+                    .document(countryId.lowercase())
+                    .collection("stickers")
+                    .get()
+                    .await()
+
+                val stickersList = querySnapshot.documents.mapNotNull { doc ->
+                    mapDocumentToSticker(doc)
+                }.sortedBy { it.id }
+
+                results.add(countryId to stickersList)
+            } catch (e: Exception) {
+                Log.e("REPOSITORIO", "Erro ao carregar time para o jogo: $countryId", e)
+            }
+        }
+        return results
+    }
+
     suspend fun getCountryData(countryId: String): CountryData? {
         return try {
             val document = firestore.collection("countries")

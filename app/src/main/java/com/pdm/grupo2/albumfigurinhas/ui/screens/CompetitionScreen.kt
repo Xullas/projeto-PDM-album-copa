@@ -51,6 +51,7 @@ import com.pdm.grupo2.albumfigurinhas.data.repositories.StickerRepository
 @Composable
 fun CompetitionScreen(
     onTeamSelect: (String) -> Unit,
+    onTrophyClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
 
@@ -185,7 +186,8 @@ fun CompetitionScreen(
                     modifier = Modifier
                         .fillMaxWidth(if (isTablet) 0.75f else 0.65f)
                         .height(tacaHeight)
-                        .offset(y = if (isTablet) (-15).dp else 8.dp),
+                        .offset(y = if (isTablet) (-15).dp else 8.dp)
+                        .clickable { onTrophyClick() },
                     contentScale = ContentScale.Fit
                 )
             }

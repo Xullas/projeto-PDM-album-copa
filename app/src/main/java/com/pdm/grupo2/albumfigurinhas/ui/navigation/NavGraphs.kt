@@ -9,10 +9,13 @@ object WaitRoute
 object CompetitionRoute
 
 @Serializable
+object MemoryGameRoute
+
+@Serializable
 data class TeamRoute(val countryId: String)
 
 @Serializable
 data class TeamHistoryRoute(val countryId: String)
 
 @Serializable
-data class StickerDetailRoute(val stickerId: String)
+data class StickerDetailRoute(val countryId: String, val stickerId: String)
