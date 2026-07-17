@@ -14,19 +14,18 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreSettings
 import com.google.firebase.firestore.PersistentCacheSettings
 import com.pdm.grupo2.albumfigurinhas.ui.navigation.CompetitionRoute
+import com.pdm.grupo2.albumfigurinhas.ui.navigation.MemoryGameRoute
+import com.pdm.grupo2.albumfigurinhas.ui.navigation.StickerDetailRoute
 import com.pdm.grupo2.albumfigurinhas.ui.navigation.TeamHistoryRoute
 import com.pdm.grupo2.albumfigurinhas.ui.navigation.TeamRoute
 import com.pdm.grupo2.albumfigurinhas.ui.navigation.WaitRoute
 import com.pdm.grupo2.albumfigurinhas.ui.screens.CompetitionScreen
+import com.pdm.grupo2.albumfigurinhas.ui.screens.MemoryGameScreen
 import com.pdm.grupo2.albumfigurinhas.ui.screens.StickerDetailScreen
 import com.pdm.grupo2.albumfigurinhas.ui.screens.TeamHistoryScreen
 import com.pdm.grupo2.albumfigurinhas.ui.screens.TeamScreen
 import com.pdm.grupo2.albumfigurinhas.ui.screens.WaitScreen
 import com.pdm.grupo2.albumfigurinhas.ui.theme.MyApplicationTheme
-import kotlinx.serialization.Serializable
-
-@Serializable
-data class StickerDetailRoute(val countryId: String, val stickerId: String)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,6 +60,18 @@ class MainActivity : ComponentActivity() {
                             onTeamSelect = { countryId ->
                                 navController.navigate(TeamRoute(countryId))
                             },
+                            onTrophyClick = {
+                                navController.navigate(MemoryGameRoute)
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+
+                    composable<MemoryGameRoute> {
+                        MemoryGameScreen(
+                            onBackClick = {
+                                navController.popBackStack()
+                            },
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -82,7 +93,12 @@ class MainActivity : ComponentActivity() {
                                     navController.navigate(TeamHistoryRoute(route.countryId))
                                 } else {
                                     android.util.Log.d("ALBUM_NAVEGACAO", "👉 Navegando para Detalhes do Sticker: ${sticker.id} (${sticker.name})")
-                                    navController.navigate(StickerDetailRoute(countryId = route.countryId, stickerId = sticker.id))
+                                    navController.navigate(
+                                        StickerDetailRoute(
+                                            countryId = route.countryId,
+                                            stickerId = sticker.id
+                                        )
+                                    )
                                 }
                             },
                             modifier = Modifier.fillMaxSize()
