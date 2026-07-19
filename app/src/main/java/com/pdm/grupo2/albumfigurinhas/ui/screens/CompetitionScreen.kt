@@ -23,9 +23,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,48 +36,51 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pdm.grupo2.albumfigurinhas.R
 import com.pdm.grupo2.albumfigurinhas.data.models.CountryItem
 import com.pdm.grupo2.albumfigurinhas.data.models.WorldCupCuriosity
-import com.pdm.grupo2.albumfigurinhas.data.repositories.StickerRepository
+import com.pdm.grupo2.albumfigurinhas.ui.states.CompetitionUiState
+import com.pdm.grupo2.albumfigurinhas.ui.viewmodels.CompetitionViewModel
 
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 fun CompetitionScreen(
     onTeamSelect: (String) -> Unit,
     onTrophyClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: CompetitionViewModel = hiltViewModel()
 ) {
-
-    val context = LocalContext.current
-    val repository = remember { StickerRepository(context) }
-
-    val curiositiesState = produceState(initialValue = emptyList()) {
-        value = repository.getAllCuriosities()
+    LaunchedEffect(Unit) {
+        viewModel.loadCuriosities()
     }
-    val curiosities = curiositiesState.value
+
+    val uiState by viewModel.uiState.collectAsState()
+
+    val curiosities = (uiState as? CompetitionUiState.Success)?.curiosities ?: emptyList()
 
     var showCuriosityDialog by remember { mutableStateOf(false) }
     var currentCuriosity by remember { mutableStateOf<WorldCupCuriosity?>(null) }
 
-    val countries = listOf(
-        CountryItem("brasil", "Brasil", R.drawable.flag_brasil),
-        CountryItem("argentina", "Argentina", R.drawable.flag_argentina),
-        CountryItem("franca", "França", R.drawable.flag_franca),
-        CountryItem("espanha", "Espanha", R.drawable.flag_espanha),
-        CountryItem("portugal", "Portugal", R.drawable.flag_portugal),
-        CountryItem("holanda", "Holanda", R.drawable.flag_holanda),
-        CountryItem("mexico", "México", R.drawable.flag_mexico),
-        CountryItem("colombia", "Colômbia", R.drawable.flag_colombia),
-        CountryItem("equador", "Equador", R.drawable.flag_equador)
-    )
+    val countries = remember {
+        listOf(
+            CountryItem("brasil", "Brasil", R.drawable.flag_brasil),
+            CountryItem("argentina", "Argentina", R.drawable.flag_argentina),
+            CountryItem("franca", "França", R.drawable.flag_franca),
+            CountryItem("espanha", "Espanha", R.drawable.flag_espanha),
+            CountryItem("portugal", "Portugal", R.drawable.flag_portugal),
+            CountryItem("holanda", "Holanda", R.drawable.flag_holanda),
+            CountryItem("mexico", "México", R.drawable.flag_mexico),
+            CountryItem("colombia", "Colômbia", R.drawable.flag_colombia),
+            CountryItem("equador", "Equador", R.drawable.flag_equador)
+        )
+    }
 
     val scrollState = rememberScrollState()
 
@@ -174,7 +178,6 @@ fun CompetitionScreen(
                     )
                 }
             }
-
 
             Box(
                 modifier = Modifier.fillMaxWidth(),
