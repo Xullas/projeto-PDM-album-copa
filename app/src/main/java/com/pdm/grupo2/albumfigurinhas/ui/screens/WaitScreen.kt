@@ -59,22 +59,31 @@ fun WaitScreen(
         label = "VerticalMovement"
     )
 
+    val bolaFrames = remember {
+        listOf(
+            R.drawable.bola_rotacao_1,
+            R.drawable.bola_rotacao_2,
+            R.drawable.bola_rotacao_3,
+            R.drawable.bola_rotacao_4,
+            R.drawable.bola_rotacao_5,
+            R.drawable.bola_rotacao_6,
+            R.drawable.bola_rotacao_7
+        )
+    }
+
     val frameValue by infiniteTransition.animateFloat(
         initialValue = 0f,
-        targetValue = 3f,
+        targetValue = 7f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 800),
+            animation = tween(durationMillis = 600),
             repeatMode = RepeatMode.Restart
         ),
         label = "BallRotationFrame"
     )
 
     val currentBallDrawable = remember(frameValue) {
-        when (frameValue.toInt()) {
-            0 -> R.drawable.bola_rotacao_1
-            1 -> R.drawable.bola_rotacao_2
-            else -> R.drawable.bola_rotacao_3
-        }
+        val index = frameValue.toInt().coerceIn(0, bolaFrames.lastIndex)
+        bolaFrames[index]
     }
 
     Box(

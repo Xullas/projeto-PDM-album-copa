@@ -1,13 +1,7 @@
 pluginManagement {
     repositories {
-        google {
-            content {
-                includeGroupByRegex("com\\.android.*")
-                includeGroupByRegex("com\\.google.*")
-                includeGroupByRegex("androidx.*")
-            }
-        }
-        mavenCentral()
+        google()            // 💡 Liberado sem filtros rígidos de Regex
+        mavenCentral()      // Onde o KSP realmente vive
         gradlePluginPortal()
     }
 }
@@ -24,4 +18,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "My Application"
 include(":app")
- 

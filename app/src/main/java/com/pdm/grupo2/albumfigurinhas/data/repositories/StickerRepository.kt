@@ -13,10 +13,14 @@ import com.pdm.grupo2.albumfigurinhas.data.models.TeamInfo
 import com.pdm.grupo2.albumfigurinhas.data.models.WorldCupCuriosity
 import com.pdm.grupo2.albumfigurinhas.utils.getDrawableId
 import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class StickerRepository(private val context: Context) {
-
-    private val firestore = FirebaseFirestore.getInstance()
+@Singleton
+class StickerRepository @Inject constructor(
+    private val context: Context,
+    private val firestore: FirebaseFirestore
+) {
 
     private fun mapDocumentToSticker(document: DocumentSnapshot): Sticker? {
         if (!document.exists()) return null
